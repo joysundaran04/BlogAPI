@@ -1,4 +1,5 @@
-﻿using BlogWebAPI.Model;
+﻿using BlogWebAPI.DTO.POST;
+using BlogWebAPI.Model;
 using BlogWebAPI.Repositories;
 
 namespace BlogWebAPI.Services

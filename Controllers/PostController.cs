@@ -1,4 +1,6 @@
-﻿using BlogWebAPI.DatabaseContext;
+﻿using AutoMapper;
+using BlogWebAPI.DatabaseContext;
+using BlogWebAPI.DTO.POST;
 using BlogWebAPI.Model;
 using BlogWebAPI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +13,12 @@ namespace BlogWebAPI.Controllers
     public class PostController : Controller
     {
         private readonly PostService _service;
+        private readonly IMapper _mapper;
 
-        public PostController(PostService service)
+        public PostController(PostService service, IMapper mapper)
         {
             _service = service;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -35,9 +39,19 @@ namespace BlogWebAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreatePost(Posts post)
+        public async Task<IActionResult> CreatePost([FromBody] PostRequestDto postDto)
         {
-            var created = await _service.CreatePostAsync(post);
+
+            //var postEntity = _mapper.Map<Posts>(postDto);
+            ////var created = await _service.CreatePostAsync(post);
+            //return CreatedAtAction(nameof(GetPost), new { id = created.Id }, created);
+            // 1️⃣ Convert DTO → Entity
+            var postEntity = _mapper.Map<Posts>(postDto);
+
+            // 2️⃣ Save entity using service/repository
+            var created = await _service.CreatePostAsync(postEntity); // Make sure your service calls AddAsync
+
+            // 3️⃣ Return 201 Created with route to GetPost
             return CreatedAtAction(nameof(GetPost), new { id = created.Id }, created);
         }
 
